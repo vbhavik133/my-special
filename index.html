@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --rose: #e8a0a8; --deep: #c25e72; --blush: #fce8ec;
+    --cream: #fdf6f0; --ink: #3a2a2e; --muted: #9e7c84; --gold: #d4a85a;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+
+  .page { display: none; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; animation: fadeIn 0.55s ease; }
+  .page.active { display: flex; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+  .petal-bg { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .petal-bg span { position:absolute; border-radius:50% 0 50% 0; background:var(--blush); opacity:0.35; }
+  .petal-bg span:nth-child(1) { top:-40px; left:-30px; width:200px; height:200px; }
+  .petal-bg span:nth-child(2) { bottom:-50px; right:-40px; width:250px; height:250px; }
+  .petal-bg span:nth-child(3) { top:40%; left:-60px; width:140px; height:140px; opacity:.2; }
+  .petal-bg span:nth-child(4) { top:20%; right:-50px; width:160px; height:160px; opacity:.2; }
+
+  .content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; max-width:520px; width:100%; text-align:center; gap:1.4rem; }
+
+  /* ── GIF circle ── */
+  .gif-ring {
+    width:200px; height:200px; border-radius:50%; overflow:hidden;
+    border:3px solid var(--rose); box-shadow:0 0 0 8px #fce8ec88;
+    background:var(--blush); flex-shrink:0;
+    transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .gif-ring:hover { transform:scale(1.05); box-shadow:0 0 0 14px #fce8ec55; }
+  .gif-ring img { width:200px; height:200px; object-fit:cover; display:block; }
+
+  /* ── GIF wide banner ── */
+  .gif-banner {
+    width:100%; max-width:auto; height:auto; border-radius:20px;
+    overflow:hidden; border:3px solid var(--rose); background:var(--blush);
+    box-shadow:0 4px 24px #e8a0a822; transition:transform 0.3s ease;
+  }
+  .image-banner {
+    width:100%; max-width:400px; height:240px; border-radius:20px;
+    overflow:hidden; border:3px solid var(--rose); background:var(--blush);
+    box-shadow:0 4px 24px #e8a0a822; transition:transform 0.3s ease;
+  }
+  .gif-banner:hover { transform:scale(1.02); }
+  .gif-banner img { width:100%; height:240px; object-fit:cover; display:block; }
+
+  /* ── Typography ── */
+  h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(1.8rem,5vw,2.5rem); font-weight:400; line-height:1.25; color:var(--ink); }
+  h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(1.4rem,4vw,1.9rem); font-weight:300; font-style:italic; color:var(--deep); }
+  .tagline { font-size:13px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); font-weight:500; }
+  p { font-size:15px; line-height:1.78; color:#5a3d44; max-width:420px; }
+
+  .divider { display:flex; align-items:center; gap:12px; width:100%; max-width:300px; }
+  .divider hr { flex:1; border:none; border-top:1px solid #e8cdd2; }
+  .divider span { color:var(--rose); font-size:16px; }
+
+  /* ── Buttons ── */
+  .btn-group { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .btn { padding:0.75rem 2.2rem; border-radius:100px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s ease; border:none; letter-spacing:0.04em; }
+  .btn-primary { background:var(--deep); color:white; box-shadow:0 4px 20px #c25e7244; }
+  .btn-primary:hover { background:#a34d60; transform:translateY(-1px); }
+  .btn-secondary { background:transparent; color:var(--deep); border:1.5px solid var(--rose); }
+  .btn-secondary:hover { background:var(--blush); transform:translateY(-1px); }
+
+  .badge { background:white; border:1.5px solid var(--rose); border-radius:100px; padding:0.5rem 1.6rem; font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--deep); letter-spacing:0.06em; }
+
+  /* ── Love page ── */
+  .love-scroll { display:flex; flex-direction:column; align-items:center; gap:1.4rem; width:100%; max-width:520px; position:relative; z-index:1; }
+  .love-card { background:white; border-radius:20px; padding:1.6rem; border:1px solid #f5dde3; box-shadow:0 2px 24px #e8a0a818; text-align:left; width:100%; }
+  .love-card h3 { font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:600; color:var(--deep); margin-bottom:0.6rem; }
+  .love-card ul { list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .love-card ul li { font-size:13.5px; color:#5a3d44; padding-left:1.2rem; position:relative; line-height:1.6; }
+  .love-card ul li::before { content:'♥'; position:absolute; left:0; color:var(--rose); font-size:10px; top:4px; }
+
+  .promises { background:var(--blush); border-radius:16px; padding:1.4rem; width:100%; }
+  .promises h3 { font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--deep); margin-bottom:0.8rem; font-weight:600; }
+  .promises ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .promises ul li { font-size:13.5px; color:var(--ink); padding-left:1.4rem; position:relative; line-height:1.6; }
+  .promises ul li::before { content:'✦'; position:absolute; left:0; color:var(--gold); font-size:11px; top:3px; }
+
+  .name-stamp { font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:300; color:var(--deep); letter-spacing:0.08em; }
+
+  /* ── Confetti ── */
+  .confetti-wrap { position:fixed; inset:0; pointer-events:none; z-index:99; }
+  .confetti-piece { position:absolute; border-radius:2px; animation:fall linear forwards; }
+  @keyframes fall { 0% { transform:translateY(-10px) rotate(0deg); opacity:1; } 100% { transform:translateY(100vh) rotate(720deg); opacity:0; } }
+
+  /* ── Splash Screen ── */
+  #splash {
+    position: fixed; inset: 0; z-index: 999;
+    background: var(--cream);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.6rem; cursor: pointer;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  #splash .splash-petals { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #splash .splash-petals span { position: absolute; border-radius: 50% 0 50% 0; background: var(--blush); }
+  #splash .splash-petals span:nth-child(1) { top:-50px; left:-40px; width:240px; height:240px; opacity:.5; }
+  #splash .splash-petals span:nth-child(2) { bottom:-60px; right:-50px; width:280px; height:280px; opacity:.5; }
+  #splash .splash-petals span:nth-child(3) { top:35%; left:-70px; width:160px; height:160px; opacity:.25; }
+  #splash .splash-petals span:nth-child(4) { top:15%; right:-60px; width:180px; height:180px; opacity:.25; }
+
+  #splash .splash-heart {
+    font-size: 3.5rem;
+    animation: heartbeat 1.4s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+  }
+  #splash h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    font-weight: 400; color: var(--ink); line-height: 1.3;
+  }
+  #splash p {
+    font-size: 13px; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  #splash .tap-btn {
+    margin-top: 0.4rem;
+    padding: 0.85rem 2.6rem;
+    border-radius: 100px;
+    background: var(--deep); color: white;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+    border: none; cursor: pointer;
+    box-shadow: 0 4px 24px #c25e7244;
+    animation: pulse-btn 2s ease-in-out infinite;
+  }
+  @keyframes pulse-btn {
+    0%,100% { box-shadow: 0 4px 24px #c25e7244; transform: scale(1); }
+    50% { box-shadow: 0 6px 32px #c25e7266; transform: scale(1.03); }
+  }
+  #splash .note {
+    font-size: 11px; color: #c8a8b0;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+
+<!-- Hidden audio -->
+<audio id="bg-music" loop>
+  <source src="mysong.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ════ SPLASH SCREEN ════ -->
+<div id="splash" onclick="enterSite()">
+  <div class="splash-petals"><span></span><span></span><span></span><span></span></div>
+  <div class="splash-heart">🎂</div>
+  <h1>Happy Birthday,<br>Rutvi ♥</h1>
+  <p>A little surprise is waiting for you</p>
+  <button class="tap-btn">Tap to Open ✨</button>
+  <span class="note">🎵 with love &amp; music</span>
+</div>
+
+<div class="petal-bg"><span></span><span></span><span></span><span></span></div>
+<div class="confetti-wrap" id="confetti"></div>
+
+<!-- ════════════ HOME — "Are you excited for your birthday today?" ════════════ -->
+<div class="page active" id="page-home">
+  <div class="content">
+    <p class="tagline">A little something for you ✦</p>
+    <div class="gif-ring">
+      <img src="https://media1.giphy.com/media/9rO5Aksmn0dHQKXJAu/giphy.gif" alt="Excited Birthday Cats" loading="lazy">
+    </div>
+    <h1>Are you excited for your birthday today? 🤗</h1>
+    <div class="divider"><hr><span>♥</span><hr></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="showPage('page-yes'); launchConfetti()">Yes 🥰</button>
+      <button class="btn btn-secondary" onclick="showPage('page-no1')">No 🙈</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ NO 1 — "Do you feel extra special today?" ════════════ -->
+<div class="page" id="page-no1">
+  <div class="content">
+    <p class="tagline">Hmm, let me ask again… 🐾</p>
+    <div class="gif-ring">
+      <img src="https://media1.giphy.com/media/nAELLSB7jV0wVejr1h/giphy.gif" alt="Cute Birthday Kitty" loading="lazy">
+    </div>
+    <h1>Do you feel extra special today? ✨</h1>
+    <div class="divider"><hr><span>♥</span><hr></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="showPage('page-yes'); launchConfetti()">Yes 😍</button>
+      <button class="btn btn-secondary" onclick="showPage('page-no2')">No 😅</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ NO 2 — "Did you expect me to make your day memorable?" ════════════ -->
+<div class="page" id="page-no2">
+  <div class="content">
+    <p class="tagline">Oh come on… 🥺</p>
+    <div class="gif-ring">
+      <img src="https://media2.giphy.com/media/6jjoSt6Ap2uRaync2J/giphy.gif" alt="Sorry Cute Cat" loading="lazy">
+    </div>
+    <h1>Did you expect me to make your day memorable? 😉😣</h1>
+    <div class="divider"><hr><span>♥</span><hr></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="showPage('page-yes'); launchConfetti()">Yes 💖</button>
+      <button class="btn btn-secondary" onclick="showPage('page-no3')">No 😬</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ NO 3 — "Am I your favorite birthday gift?" ════════════ -->
+<div class="page" id="page-no3">
+  <div class="content">
+    <p class="tagline">You have no choice 😄</p>
+    <div class="gif-ring">
+      <img src="https://media2.giphy.com/media/jA9De05ZgcgskYgtOs/giphy.gif" alt="Birthday Gift Cat" loading="lazy">
+    </div>
+    <h1>Am I your favorite birthday gift? 😄</h1>
+    <div class="divider"><hr><span>♥</span><hr></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="showPage('page-yes'); launchConfetti()">Yes! 🎉</button>
+      <button class="btn btn-secondary" id="noBtn3" onmouseover="runAway(this)" ontouchstart="runAway(this)">No 😶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ YES — "ufff I knew it! Happy 1st year" ════════════ -->
+<div class="page" id="page-yes">
+  <div class="content">
+    <p class="tagline">ufff, I knew it! 😘</p>
+    <div class="gif-ring">
+      <img src="https://media4.giphy.com/media/D1Q3Z6kaRDfZU5mNsr/giphy.gif" alt="Bear Couple Hug" loading="lazy">
+    </div>
+    <h2>Happy 24th Birthday, my love</h2>
+    <div class="divider"><hr><span>♥</span><hr></div>
+    <p>
+      Rutvi, today isn't just about celebrating your birthday… it's about celebrating you, the most beautiful, kind, and amazing person I've ever known. From the moment you came into my life, everything started feeling brighter, happier, and more meaningful.
+
+You're not just my fiancée, you're my best friend, my peace, and my biggest reason to smile every day. The way you care, the way you love, and the way you understand me without even saying a word… it's something truly rare, and I'm so lucky to have you.
+
+On your special day, I just want you to know that you deserve all the happiness in the world  not just today, but every single day of your life. I promise to always stand by your side, support you, make you laugh when you're down, and love you more with each passing day.
+
+Thank you for being you, and thank you for choosing me. I can't wait to celebrate many more birthdays together, create endless memories, and build a beautiful life side by side.
+
+Happy 24th once again, my love 💖
+You mean everything to me… today and always.
+    </p>
+    <div class="badge">Bhavik &amp; Rutvi ♥</div>
+    <button class="btn btn-primary" onclick="showPage('page-love')">Our Love Journey →</button>
+  </div>
+</div>
+
+<!-- ════════════ LOVE JOURNEY — full letter ════════════ -->
+<div class="page" id="page-love">
+  <div class="love-scroll">
+    <p class="tagline">Our story ✦</p>
+    <h1>I love you the most, always.</h1>
+
+    <div class=".image-banner">
+      <img src="myimage.jpeg" alt="Our Photo" loading="lazy">
+    </div>
+
+    <p>
+      My bacha, we met on 26th December 2025 at Coffee By Us. That was the very first time we saw each other, and from that moment till today, I've been falling for you more and more.
+
+Every little thing about you made me feel like I had found my better half  someone with a heart as pure as a diamond. There's something so beautiful about you… when you breathe, it feels like kindness and purity flow along with it, and I just fall for you even harder every single time.
+Uff… ❤️
+    </p>
+    <div class="love-card">
+      <h3>Our Memories ♥</h3>
+      <ul>
+        <li>Our first meeting on 26th December 2025, the day everything began.</li>
+        <li>16th January 2026,  the day I asked you to marry me, and we truly felt that we were meant for each other.</li>
+        <li>12th February,  the day we got engaged, exchanged rings, and officially became soulmates.</li>
+        <li>From our very first day as an engaged couple to celebrating our first Holi together everything has felt so magical.</li>
+        <li>From watching our first India final match together in the stadium to our little arguments, small gestures, and those silent eye contacts  every moment makes me feel more special.</li>
+        <li>Our first movie date, those dinners, long conversations for hours, and walking together without a care in the world.</li>
+        <li>Our shopping dates, teasing each other, laughing endlessly, and creating the cutest memories.</li>
+        <li>Every moment with you is a memory I'll always cherish ❤️</li>
+      </ul>
+    </div>
+
+    <p>
+      Weeks spent with you feel worth living. I can write a 100-page book in detail about everything.
+      We as a couple have grown so much  it feels complete being with each other.
+      Looking forward to so many more memories and love in this journey of togetherness.
+    </p>
+
+    <div class="promises">
+      <h3>My Promises to You ✦</h3>
+      <ul>
+        <li>We are truly meant for each other  and I promise to make our journey together beautiful, joyful, and full of love.</li>
+        <li>I promise to always make you feel like the most special and luckiest girl in the world, every single day.</li>
+        <li>I promise to stand by you in every moment, to support your dreams, and to turn all our dreams into reality together, Rutvi.</li>
+        <li>I promise to protect you, care for you, and be your safe place no matter what life brings.</li>
+        <li>I promise to always respect you, understand you, and value every little thing about you.</li>
+        <li>I promise to keep our bond strong, even in tough times, and never let anything come between us.</li>
+        <li>I promise to keep making you smile, to laugh with you, and to create endless beautiful memories together.</li>
+        <li>I promise to grow with you, learn with you, and become better for you every day.</li>
+        <li>I promise to hold your hand through every phase of life  good or bad, easy or difficult.</li>
+        <li>And most importantly, I promise to love you the same  purely, deeply, and endlessly  with all my heart, forever.</li>
+      </ul>
+    </div>
+
+    <div class="gif-ring">
+      <img src="https://media1.giphy.com/media/y3VJB5ChUBHADR7Bg5/giphy.gif" alt="I Love You Hug" loading="lazy">
+    </div>
+
+    <div class="name-stamp">Bhavik &amp; Rutvi</div>
+    <p style="font-size:1.1rem;font-style:italic;color:var(--deep);font-family:'Cormorant Garamond',serif;">
+      I am All Yours and You are All Mine. We are forever here. ♥
+    </p>
+    <button class="btn btn-secondary" onclick="showPage('page-home')" style="margin-bottom:2rem;">← Back to beginning</button>
+  </div>
+</div>
+<script>
+  const music = document.getElementById('bg-music');
+
+  function enterSite() {
+    music.play().catch(() => {});
+    document.getElementById('splash').classList.add('hidden');
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+    if (music.paused) music.play().catch(() => {});
+  }
+
+  function launchConfetti() {
+    const colors = ['#e8a0a8','#c25e72','#fce8ec','#d4a85a','#f5dde3','#a34d60'];
+    const container = document.getElementById('confetti');
+    container.innerHTML = '';
+    for (let i = 0; i < 70; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `left:${Math.random()*100}%;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.2+Math.random()*1.8}s;animation-delay:${Math.random()*0.9}s;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;border-radius:${Math.random()>.5?'50%':'3px'};`;
+      container.appendChild(el);
+    }
+    setTimeout(() => container.innerHTML = '', 3800);
+  }
+
+  function runAway(btn) {
+    const x = (Math.random()-.5)*160, y = (Math.random()-.5)*160;
+    btn.style.transition = 'transform 0.2s ease';
+    btn.style.transform = `translate(${x}px,${y}px)`;
+    setTimeout(() => btn.style.transform = '', 900);
+  }
+</script>
+</body>
+</html>
